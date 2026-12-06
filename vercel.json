@@ -1,0 +1,7 @@
+{
+  "outputDirectory": "public",
+  "functions": {
+    "api/pdf.js": { "maxDuration": 30 },
+    "api/search.js": { "maxDuration": 15 }
+  }
+}

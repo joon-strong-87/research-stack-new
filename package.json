@@ -1,0 +1,12 @@
+{
+  "name": "paper-stack",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "읽은 논문을 바닥부터 쌓는 앱",
+  "scripts": {
+    "dev": "node dev.js",
+    "mock": "MOCK=1 node dev.js"
+  },
+  "engines": { "node": ">=18" }
+}
