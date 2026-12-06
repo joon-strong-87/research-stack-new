@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2bd8">
+<title>논문 스택</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <h1>논문 스택</h1>
+    <p id="tally" class="tally">아직 쌓은 논문이 없어요</p>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-stack" aria-selected="true" data-view="stack">쌓기</button>
+    <button role="tab" id="tab-list" aria-selected="false" data-view="list">리스트</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 쌓기 -->
+  <section id="view-stack" class="view" role="tabpanel" aria-labelledby="tab-stack">
+    <div id="stackScroll" class="stack-scroll">
+      <div id="stack" class="stack"></div>
+      <div id="stackEmpty" class="stack-empty">
+        <p class="big">첫 논문을 바닥에 놓아 보세요</p>
+        <p>오른쪽 아래 <b>논문 찾기</b>로 검색하거나, PDF를 바로 올리면 됩니다.</p>
+      </div>
+    </div>
+    <div class="ground"><span id="ruler"></span></div>
+  </section>
+
+  <!-- 리스트(갤러리) -->
+  <section id="view-list" class="view" role="tabpanel" aria-labelledby="tab-list" hidden>
+    <div class="list-bar">
+      <input id="filter" type="search" placeholder="쌓은 논문에서 찾기" autocomplete="off">
+      <select id="sort" aria-label="정렬">
+        <option value="top">최근에 쌓은 순</option>
+        <option value="bottom">바닥부터</option>
+        <option value="year">출판연도 순</option>
+      </select>
+    </div>
+    <div id="gallery" class="gallery"></div>
+    <p id="galleryEmpty" class="muted center" hidden>표시할 논문이 없어요.</p>
+    <details class="backup">
+  <summary>백업</summary>
+  <p class="muted small">쌓은 논문은 이 브라우저에만 저장됩니다. 기기를 옮기려면 내보낸 파일을 가져오세요.</p>
+  <div class="row-end">
+    <button id="exportBtn" class="ghost">JSON 내보내기</button>
+    <label class="btn"><input id="importFile" type="file" accept="application/json" hidden>가져오기</label>
+  </div>
+</details>
+  </section>
+</main>
+
+<button id="fab" class="fab" aria-label="논문 찾기">
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+  <span>논문 찾기</span>
+</button>
+
+<!-- 검색 시트 -->
+<div id="searchSheet" class="sheet" hidden>
+  <div class="sheet-back" data-close></div>
+  <div class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="searchTitle">
+    <div class="sheet-head">
+      <h2 id="searchTitle">논문 찾기</h2>
+      <button class="icon" data-close aria-label="닫기">✕</button>
+    </div>
+    <form id="searchForm" class="search-form">
+      <input id="q" type="search" placeholder="제목, 저자, 키워드, DOI" autocomplete="off" enterkeyhint="search">
+      <button type="submit" class="primary">검색</button>
+    </form>
+    <div id="sources" class="chips" role="radiogroup" aria-label="데이터베이스"></div>
+    <p id="sourceNote" class="muted small"></p>
+    <div id="results" class="results"></div>
+    <div class="sheet-foot">
+      <label class="upload">
+        <input id="uploadNew" type="file" accept="application/pdf" multiple hidden>
+        <span>PDF 파일로 바로 쌓기</span>
+      </label>
+      <button id="manualBtn" class="ghost">직접 입력</button>
+    </div>
+  </div>
+</div>
+
+<!-- 상세 -->
+<div id="detail" class="sheet" hidden>
+  <div class="sheet-back" data-close></div>
+  <div class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="sheet-head">
+      <span id="dPos" class="muted small"></span>
+      <button class="icon" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="detail-grid">
+      <div class="d-cover" id="dCover"></div>
+      <div class="d-meta">
+        <h2 id="dTitle" contenteditable="true" spellcheck="false"></h2>
+        <p id="dAuthors" class="muted"></p>
+        <p id="dVenue" class="muted small"></p>
+        <p id="dLinks" class="links"></p>
+        <label class="field">읽은 날
+          <input id="dRead" type="date">
+        </label>
+        <label class="field">쪽수
+          <input id="dPages" type="number" min="1" max="2000" inputmode="numeric">
+        </label>
+      </div>
+    </div>
+    <label class="field">메모
+      <textarea id="dNote" rows="4" placeholder="핵심 주장, 기억할 그림, 다음에 읽을 논문…"></textarea>
+    </label>
+    <div class="d-actions">
+      <label class="btn">
+        <input id="dUpload" type="file" accept="application/pdf" hidden>PDF 올려서 첫 페이지 만들기
+      </label>
+      <button id="dRetry" class="btn">원문에서 다시 가져오기</button>
+      <button id="dDown" class="btn">한 칸 아래로</button>
+      <button id="dUp" class="btn">한 칸 위로</button>
+      <button id="dDelete" class="btn danger">스택에서 빼기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 직접 입력 -->
+<div id="manual" class="sheet" hidden>
+  <div class="sheet-back" data-close></div>
+  <form id="manualForm" class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="sheet-head"><h2 id="mTitle">직접 입력</h2><button type="button" class="icon" data-close aria-label="닫기">✕</button></div>
+    <label class="field">제목<input name="title" required></label>
+    <label class="field">저자 (쉼표로 구분)<input name="authors"></label>
+    <div class="row2">
+      <label class="field">연도<input name="year" type="number" inputmode="numeric"></label>
+      <label class="field">쪽수<input name="pages" type="number" inputmode="numeric"></label>
+    </div>
+    <label class="field">학술지 / 학회<input name="venue"></label>
+    <label class="field">링크 또는 DOI<input name="url"></label>
+    <button class="primary wide">바닥 위에 쌓기</button>
+  </form>
+</div>
+
+<!-- 확인창 -->
+<div id="confirm" class="sheet" hidden>
+  <div class="sheet-back"></div>
+  <div class="sheet-body small-body" role="alertdialog" aria-modal="true" aria-labelledby="cText">
+    <p id="cText"></p>
+    <div class="row-end"><button id="cNo" class="ghost">취소</button><button id="cYes" class="primary danger-bg">빼기</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
