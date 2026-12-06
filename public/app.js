@@ -207,7 +207,9 @@ async function search(more = false) {
   if (!more) box.innerHTML = '<p class="muted">찾는 중…</p>';
   try {
     const r = await fetch(`/api/search?source=${encodeURIComponent(source)}&q=${encodeURIComponent(lastQuery)}&page=${page}`);
-    const d = await r.json();
+    const raw = await r.text();
+    let d;
+    try { d = JSON.parse(raw); } catch { throw new Error(`서버 함수 오류 (HTTP ${r.status}): ${raw.slice(0, 80)} — Vercel의 Functions 로그를 확인하세요`); }
     if (!r.ok || d.error) throw new Error(d.error || `응답 ${r.status}`);
     resultsCache = resultsCache.concat(d.items);
     renderResults(d.total);
